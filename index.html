@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#7C3AED">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="data:application/manifest+json,{"name":"Bloomscape","short_name":"Bloom","start_url":".","display":"standalone","background_color":"#FDF4FF","theme_color":"#7C3AED"}">
+    <title>Bloomscape · grow your daily garden</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Quicksand', sans-serif; background: linear-gradient(135deg, #FEF3C7 0%, #F3E8FF 50%, #FFE4E6 100%); min-height: 100vh; }
+        .font-serif { font-family: 'Playfair Display', serif; }
+        .glass-card { background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,240,0.7); }
+        .sticker-float { transition: all 0.2s ease; filter: drop-shadow(0 6px 8px rgba(0,0,0,0.05)); }
+        .sticker-float:hover { transform: scale(1.12) rotate(4deg); }
+        .habit-card, .skill-card { transition: all 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.2); }
+        .habit-card:active, .skill-card:active { transform: scale(0.97); }
+        .toast-bloom { animation: bloomRise 0.4s ease forwards; }
+        @keyframes bloomRise { 0% { opacity: 0; transform: translateY(20px) scale(0.9); } 80% { transform: translateY(-4px); } 100% { opacity: 1; transform: translateY(0); } }
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #FDE68A; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #7C3AED; border-radius: 10px; }
+        input, textarea { transition: all 0.2s; }
+        input:focus, textarea:focus { outline: none; border-color: #7C3AED; box-shadow: 0 0 0 3px rgba(124,58,237,0.12); }
+        .install-glow { animation: gentleGlow 2s infinite; }
+        @keyframes gentleGlow { 0%,100% { box-shadow: 0 0 0 0 rgba(124,58,237,0.3); } 50% { box-shadow: 0 0 0 8px rgba(124,58,237,0); } }
+        .progress-fill { transition: width 0.45s ease-out; }
+        button { transition: transform 0.1s ease; }
+        button:active { transform: scale(0.96); }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+
+    <div id="bloomApp" class="min-h-screen relative pb-28">
+        
+        <!-- ONBOARDING GARDEN GATE -->
+        <div id="onboardingGate" class="fixed inset-0 z-50 flex items-center justify-center p-5 bg-gradient-to-br from-amber-100 via-purple-100 to-pink-100 transition-all duration-700">
+            <div class="max-w-md w-full glass-card rounded-3xl p-7 shadow-2xl border border-white/70">
+                <div class="text-center">
+                    <div class="text-7xl mb-3 animate-bounce">🌸</div>
+                    <h1 class="font-serif text-5xl text-purple-800">Bloomscape</h1>
+                    <p class="text-amber-700 mt-2 text-sm">tend your inner garden, daily</p>
+                </div>
+                <div class="mt-6 space-y-4">
+                    <input type="text" id="gardenerName" placeholder="what's your name, gardener?" class="w-full px-5 py-3 rounded-2xl border border-purple-200 bg-white/80 focus:bg-white">
+                    <div class="flex items-center gap-4">
+                        <div id="avatarBloom" class="w-14 h-14 rounded-full bg-gradient-to-tr from-amber-300 to-purple-400 flex items-center justify-center shadow-md overflow-hidden">
+                            <span class="material-symbols-outlined text-3xl text-white">seedling</span>
+                        </div>
+                        <button id="uploadAvatarBloomBtn" class="text-sm bg-white/70 px-4 py-2 rounded-full text-purple-700 border border-purple-200">🌼 add portrait</button>
+                        <input type="file" id="avatarFileBloom" accept="image/*" class="hidden">
+                    </div>
+                    <button id="enterGardenBtn" class="w-full bg-gradient-to-r from-purple-600 to-amber-500 text-white py-3 rounded-2xl font-bold shadow-lg transition-all hover:shadow-xl">begin blooming →</button>
+                </div>
+                <p class="text-center text-xs text-gray-500 mt-6 flex justify-center gap-2"><span>🌱</span> every seed becomes a flower <span>🌻</span></p>
+            </div>
+        </div>
+
+        <!-- MAIN GARDEN DASHBOARD -->
+        <div id="mainGarden" class="hidden opacity-0 transition-all duration-700">
+            <!-- header with profile & install -->
+            <header class="sticky top-0 z-40 glass-card rounded-b-3xl shadow-sm px-5 py-3 flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div id="profileMiniAvatar" class="w-10 h-10 rounded-full bg-gradient-to-br from-pink-300 to-purple-400 flex items-center justify-center overflow-hidden shadow-md">
+                        <span class="material-symbols-outlined text-white text-sm">face</span>
+                    </div>
+                    <div>
+                        <p class="text-xs text-purple-600">hello,</p>
+                        <p id="userDisplayName" class="font-bold text-gray-800 leading-tight">gardener</p>
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <button id="installBloomBtn" class="bg-amber-200/70 p-2 rounded-full text-amber-800 install-glow"><span class="material-symbols-outlined text-sm">download</span></button>
+                    <button id="weeklyBloomBtn" class="bg-purple-100 p-2 rounded-full text-purple-700"><span class="material-symbols-outlined">celebration</span></button>
+                </div>
+            </header>
+
+            <main class="px-5 py-6 max-w-2xl mx-auto space-y-8">
+                <!-- daily greeting & vibe -->
+                <div class="text-center">
+                    <div class="flex justify-center gap-2 text-3xl mb-1">✨🌺✨</div>
+                    <h2 class="font-serif text-3xl text-gray-800" id="greetingDynamic">today's bloom</h2>
+                    <p class="text-sm text-amber-700" id="currentDateBloom"></p>
+                    <div class="inline-flex bg-white/60 rounded-full px-4 py-1 mt-2 gap-1 backdrop-blur-sm"><span class="material-symbols-outlined text-amber-500 text-sm">local_fire_department</span><span id="streakBloomCount" class="text-sm font-bold text-purple-700">0</span><span class="text-xs"> daily blooms</span></div>
+                </div>
+
+                <!-- HABITS SECTION (add / remove / complete) -->
+                <div class="bg-white/50 backdrop-blur-sm rounded-3xl p-5 shadow-md">
+                    <div class="flex justify-between items-center flex-wrap gap-2 mb-4">
+                        <h3 class="font-serif text-2xl flex items-center gap-1"><span class="material-symbols-outlined text-amber-600">self_improvement</span> daily rituals</h3>
+                        <button id="addHabitBloomBtn" class="bg-purple-100 px-4 py-1.5 rounded-full text-sm font-semibold text-purple-700 flex items-center gap-1"><span class="material-symbols-outlined text-sm">add</span> add ritual</button>
+                    </div>
+                    <div id="habitsBloomContainer" class="space-y-3"></div>
+                </div>
+
+                <!-- SKILLS GARDEN (add / remove / practice) -->
+                <div class="bg-white/50 backdrop-blur-sm rounded-3xl p-5 shadow-md">
+                    <div class="flex justify-between items-center flex-wrap gap-2 mb-4">
+                        <h3 class="font-serif text-2xl flex items-center gap-1"><span class="material-symbols-outlined text-emerald-600">psychology</span> skills in bloom</h3>
+                        <button id="addSkillBloomBtn" class="bg-emerald-100 px-4 py-1.5 rounded-full text-sm font-semibold text-emerald-700 flex items-center gap-1"><span class="material-symbols-outlined text-sm">add</span> new skill</button>
+                    </div>
+                    <div id="skillsBloomContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                </div>
+
+                <!-- DISCIPLINE & WINS + PHOTO GALLERY -->
+                <div class="bg-white/50 backdrop-blur-sm rounded-3xl p-5 shadow-md">
+                    <h3 class="font-serif text-2xl flex items-center gap-2 mb-3"><span class="material-symbols-outlined text-rose-500">award_star</span> today's victories</h3>
+                    <div class="flex flex-wrap gap-3 mb-4">
+                        <input type="time" id="wakeTimeBloomPicker" value="06:30" class="bg-white rounded-xl px-4 py-2 border border-amber-200 text-sm">
+                        <button id="logWakeBloomBtn" class="bg-amber-100 px-4 py-2 rounded-xl text-sm">🌅 log wake</button>
+                        <button id="addPhotoBloomBtn" class="bg-rose-100 px-4 py-2 rounded-xl text-sm flex items-center gap-1"><span class="material-symbols-outlined text-sm">add_a_photo</span> snap memory</button>
+                        <input type="file" id="photoBloomInput" accept="image/*" class="hidden">
+                    </div>
+                    <div id="photoBloomGallery" class="flex flex-wrap gap-2 mb-3"></div>
+                    <textarea id="winBloomText" rows="2" placeholder="what made you bloom today? (ex: morning meditation, deep work, kindness)" class="w-full bg-white rounded-xl p-3 border border-purple-100"></textarea>
+                    <button id="saveWinBloomBtn" class="mt-2 w-full bg-gradient-to-r from-amber-400 to-rose-400 text-white font-semibold py-2 rounded-xl">🌼 plant a win</button>
+                    <div id="winsBloomList" class="mt-4 space-y-2"></div>
+                </div>
+            </main>
+
+            <!-- BOTTOM NAVIGATION (multi-interface) -->
+            <nav class="fixed bottom-0 left-0 w-full glass-card rounded-t-3xl py-2 px-4 flex justify-around z-50 border-t border-white/50">
+                <button data-nav="dashboard" class="nav-icon flex flex-col items-center text-purple-700"><span class="material-symbols-outlined" data-fill="true">cottage</span><span class="text-[10px]">garden</span></button>
+                <button data-nav="history" class="nav-icon flex flex-col items-center text-gray-500"><span class="material-symbols-outlined">history_edu</span><span class="text-[10px]">archive</span></button>
+                <button data-nav="weekly" class="nav-icon flex flex-col items-center text-gray-500"><span class="material-symbols-outlined">celebration</span><span class="text-[10px]">bloom week</span></button>
+            </nav>
+
+            <!-- HISTORY ARCHIVE PANEL -->
+            <div id="historyBloomPanel" class="fixed inset-0 z-50 bg-gradient-to-b from-amber-50 to-purple-50 hidden overflow-y-auto pt-16 px-5 pb-24">
+                <div class="flex justify-between items-center sticky top-0 bg-amber-50/90 backdrop-blur py-3">
+                    <h2 class="font-serif text-3xl text-purple-800">📖 past blooms</h2>
+                    <button id="closeHistoryBloomBtn" class="bg-white rounded-full p-2"><span class="material-symbols-outlined">close</span></button>
+                </div>
+                <div id="historyBloomEntries" class="space-y-4 mt-4"></div>
+                <div class="text-center mt-6 text-2xl">🌸🌼🌺</div>
+            </div>
+
+            <!-- WEEKLY INSIGHTS + GRADE + STICKERS -->
+            <div id="weeklyBloomPanel" class="fixed inset-0 z-50 bg-gradient-to-br from-pink-100 via-yellow-50 to-purple-100 hidden overflow-y-auto pt-16 px-5 pb-28">
+                <div class="flex justify-between items-center sticky top-0 bg-transparent backdrop-blur-md py-3">
+                    <h2 class="font-serif text-3xl text-amber-800">✨ weekly horoscope</h2>
+                    <button id="closeWeeklyBloomBtn" class="bg-white/70 rounded-full p-2"><span class="material-symbols-outlined">close</span></button>
+                </div>
+                <div id="weeklyBloomContent" class="mt-4 space-y-5"></div>
+                <div class="text-center mt-6 text-xs text-gray-500 flex justify-center gap-3"><span>🐞</span><span>🌻</span><span>🍄</span><span>🌸</span></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ------------------- DATA MODEL WITH FULL CRUD -------------------
+        let bloomData = {
+            profile: { name: "", avatar: null },
+            habits: [],
+            skills: [],
+            dailyLogs: []  // { date, wakeTime, wins, photos, habitCompletions: [{habitId, completed}] }
+        };
+
+        function saveBloom() { localStorage.setItem("bloomscape_data", JSON.stringify(bloomData)); }
+        function loadBloom() {
+            const raw = localStorage.getItem("bloomscape_data");
+            if(raw) {
+                try { const parsed = JSON.parse(raw); bloomData = { ...bloomData, ...parsed }; } catch(e) {}
+            }
+            if(!bloomData.habits.length) {
+                bloomData.habits = [
+                    { id: "h1", name: "🧘 morning stillness", streak: 4, completedToday: false, icon: "self_improvement" },
+                    { id: "h2", name: "📖 read 20 pages", streak: 6, completedToday: false, icon: "menu_book" },
+                    { id: "h3", name: "💧 hydrate 6 cups", streak: 9, completedToday: false, icon: "water_drop" }
+                ];
+            }
+            if(!bloomData.skills.length) {
+                bloomData.skills = [
+                    { id: "s1", name: "🎨 digital painting", level: 3, xp: 140, nextXP: 300, icon: "brush" },
+                    { id: "s2", name: "✍️ creative writing", level: 2, xp: 85, nextXP: 200, icon: "edit_note" }
+                ];
+            }
+            if(!bloomData.dailyLogs) bloomData.dailyLogs = [];
+            saveBloom();
+        }
+
+        function getTodayBloomStr() { return new Date().toISOString().split('T')[0]; }
+
+        function getTodayBloomLog() {
+            const today = getTodayBloomStr();
+            let log = bloomData.dailyLogs.find(l => l.date === today);
+            if(!log) {
+                log = { date: today, wakeTime: null, wins: [], photos: [], habitCompletions: [] };
+                bloomData.dailyLogs.push(log);
+                saveBloom();
+            }
+            return log;
+        }
+
+        function syncHabitCompletionsBloom() {
+            const todayLog = getTodayBloomLog();
+            bloomData.habits.forEach(habit => {
+                let entry = todayLog.habitCompletions.find(c => c.habitId === habit.id);
+                if(!entry) {
+                    entry = { habitId: habit.id, completed: false };
+                    todayLog.habitCompletions.push(entry);
+                }
+                habit.completedToday = entry.completed;
+            });
+            saveBloom();
+        }
+
+        // ---------- RENDER HABITS (complete + remove + add) ----------
+        function renderHabitsBloom() {
+            const container = document.getElementById("habitsBloomContainer");
+            if(!container) return;
+            container.innerHTML = bloomData.habits.map(habit => `
+                <div class="habit-card bg-white rounded-2xl p-3 flex items-center justify-between shadow-sm" data-id="${habit.id}">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-purple-500">${habit.icon}</span>
+                        <div><p class="font-semibold">${habit.name}</p><p class="text-xs text-amber-600">streak ${habit.streak} 🔥</p></div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button class="complete-habit-bloom ${habit.completedToday ? 'bg-purple-600 text-white' : 'bg-purple-100 text-purple-700'} px-4 py-1.5 rounded-full text-xs font-medium">${habit.completedToday ? 'done 🌸' : 'bloom'}</button>
+                        <button class="remove-habit-bloom text-gray-400 hover:text-red-500"><span class="material-symbols-outlined text-sm">delete</span></button>
+                    </div>
+                </div>
+            `).join('');
+
+            document.querySelectorAll('.complete-habit-bloom').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const card = btn.closest('.habit-card');
+                    const id = card.dataset.id;
+                    const habit = bloomData.habits.find(h => h.id === id);
+                    const todayLog = getTodayBloomLog();
+                    if(habit && !habit.completedToday) {
+                        habit.completedToday = true;
+                        habit.streak += 1;
+                        let compEntry = todayLog.habitCompletions.find(c => c.habitId === id);
+                        if(compEntry) compEntry.completed = true;
+                        else todayLog.habitCompletions.push({ habitId: id, completed: true });
+                        saveBloom();
+                        renderHabitsBloom();
+                        updateStreakBloomDisplay();
+                        showBloomToast(`✨ ${habit.name} completed! +1 streak`);
+                    } else if(habit && habit.completedToday) showBloomToast("already bloomed today 🌼");
+                });
+            });
+            document.querySelectorAll('.remove-habit-bloom').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const card = btn.closest('.habit-card');
+                    const id = card.dataset.id;
+                    bloomData.habits = bloomData.habits.filter(h => h.id !== id);
+                    saveBloom();
+                    renderHabitsBloom();
+                    showBloomToast("ritual removed 🌱");
+                });
+            });
+        }
+
+        // ---------- RENDER SKILLS (add xp + remove) ----------
+        function renderSkillsBloom() {
+            const container = document.getElementById("skillsBloomContainer");
+            if(!container) return;
+            container.innerHTML = bloomData.skills.map(skill => {
+                let percent = Math.min(100, Math.floor((skill.xp / skill.nextXP) * 100));
+                return `<div class="skill-card bg-white rounded-xl p-3 shadow-sm relative">
+                    <div class="flex justify-between"><span class="material-symbols-outlined text-emerald-600">${skill.icon}</span><span class="text-xs font-bold bg-amber-100 px-2 rounded-full">Lv.${skill.level}</span></div>
+                    <p class="font-semibold text-sm mt-1">${skill.name}</p>
+                    <div class="mt-2 h-1.5 bg-amber-100 rounded-full overflow-hidden"><div class="progress-fill bg-emerald-500 h-full rounded-full" style="width:${percent}%"></div></div>
+                    <div class="flex justify-between text-xs mt-1"><span>${skill.xp}/${skill.nextXP} XP</span><div class="flex gap-2"><button class="add-xp-skill-bloom text-emerald-600 text-xs" data-id="${skill.id}">+ practice</button><button class="remove-skill-bloom text-gray-400 text-xs">✖️</button></div></div>
+                </div>`;
+            }).join('');
+            document.querySelectorAll('.add-xp-skill-bloom').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = btn.dataset.id;
+                    const skill = bloomData.skills.find(s => s.id === id);
+                    if(skill) {
+                        skill.xp += 30;
+                        if(skill.xp >= skill.nextXP) {
+                            skill.level++;
+                            skill.xp = skill.xp - skill.nextXP;
+                            skill.nextXP = Math.floor(skill.nextXP * 1.25);
+                            showBloomToast(`🎉 ${skill.name} leveled up to ${skill.level}!`);
+                        }
+                        renderSkillsBloom();
+                        saveBloom();
+                    }
+                });
+            });
+            document.querySelectorAll('.remove-skill-bloom').forEach((btn) => {
+                btn.addEventListener('click', (e) => {
+                    const card = btn.closest('.skill-card');
+                    const nameElem = card.querySelector('p.font-semibold');
+                    const skillName = nameElem.innerText;
+                    bloomData.skills = bloomData.skills.filter(s => s.name !== skillName);
+                    renderSkillsBloom();
+                    saveBloom();
+                    showBloomToast("skill archived 🌿");
+                });
+            });
+        }
+
+        // wins + photo gallery
+        function renderWinsAndPhotosBloom() {
+            const todayLog = getTodayBloomLog();
+            const winsDiv = document.getElementById("winsBloomList");
+            winsDiv.innerHTML = todayLog.wins.map((win, idx) => `<div class="bg-white/80 rounded-xl p-2 flex justify-between items-center"><span>🏆 ${win}</span><button class="remove-win-bloom text-red-400 text-xs" data-idx="${idx}">remove</button></div>`).join('');
+            document.querySelectorAll('.remove-win-bloom').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const idx = btn.dataset.idx;
+                    todayLog.wins.splice(idx,1);
+                    saveBloom();
+                    renderWinsAndPhotosBloom();
+                });
+            });
+            const photoGallery = document.getElementById("photoBloomGallery");
+            photoGallery.innerHTML = todayLog.photos.map((photo, idx) => `<div class="relative w-16 h-16 rounded-xl overflow-hidden border-2 border-amber-300 shadow-sm"><img src="${photo}" class="w-full h-full object-cover"><button class="remove-photo-bloom absolute -top-1 -right-1 bg-white rounded-full w-5 h-5 text-xs shadow" data-idx="${idx}">✖</button></div>`).join('');
+            document.querySelectorAll('.remove-photo-bloom').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const idx = btn.dataset.idx;
+                    todayLog.photos.splice(idx,1);
+                    saveBloom();
+                    renderWinsAndPhotosBloom();
+                });
+            });
+        }
+
+        function updateStreakBloomDisplay() {
+            const completedCount = bloomData.habits.filter(h => h.completedToday).length;
+            document.getElementById("streakBloomCount").innerText = completedCount;
+        }
+
+        function showBloomToast(msg) {
+            let toast = document.createElement("div");
+            toast.className = "fixed bottom-24 left-1/2 -translate-x-1/2 bg-gray-800 text-white text-sm px-5 py-2 rounded-full shadow-xl z-[100] toast-bloom";
+            toast.innerText = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2000);
+        }
+
+        // ADD HABIT / SKILL MODALS
+        function setupAddFeaturesBloom() {
+            document.getElementById("addHabitBloomBtn")?.addEventListener("click", () => {
+                let name = prompt("🌱 name your new ritual (e.g., 'evening journal')");
+                if(name) {
+                    bloomData.habits.push({ id: Date.now()+"", name, streak: 0, completedToday: false, icon: "spa" });
+                    saveBloom();
+                    renderHabitsBloom();
+                    showBloomToast(`➕ added "${name}"`);
+                }
+            });
+            document.getElementById("addSkillBloomBtn")?.addEventListener("click", () => {
+                let skillName = prompt("🎨 skill you're cultivating?");
+                if(skillName) {
+                    bloomData.skills.push({ id: Date.now()+"", name: skillName, level: 1, xp: 0, nextXP: 200, icon: "sparkles" });
+                    saveBloom();
+                    renderSkillsBloom();
+                }
+            });
+            document.getElementById("saveWinBloomBtn")?.addEventListener("click", () => {
+                let win = document.getElementById("winBloomText").value.trim();
+                if(win) {
+                    const log = getTodayBloomLog();
+                    log.wins.push(win);
+                    document.getElementById("winBloomText").value = "";
+                    saveBloom();
+                    renderWinsAndPhotosBloom();
+                    showBloomToast("🌻 victory archived!");
+                }
+            });
+            document.getElementById("logWakeBloomBtn")?.addEventListener("click", () => {
+                const wakeVal = document.getElementById("wakeTimeBloomPicker").value;
+                const log = getTodayBloomLog();
+                log.wakeTime = wakeVal;
+                saveBloom();
+                showBloomToast(`🌞 wake time set to ${wakeVal}`);
+            });
+            const photoBtn = document.getElementById("addPhotoBloomBtn");
+            const photoInput = document.getElementById("photoBloomInput");
+            photoBtn?.addEventListener("click", () => photoInput.click());
+            photoInput?.addEventListener("change", (e) => {
+                const file = e.target.files[0];
+                if(file) {
+                    const reader = new FileReader();
+                    reader.onload = (ev) => {
+                        const log = getTodayBloomLog();
+                        log.photos.push(ev.target.result);
+                        saveBloom();
+                        renderWinsAndPhotosBloom();
+                        showBloomToast("📸 memory added to timeline");
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        // HISTORY PANEL
+        function renderHistoryBloomPanel() {
+            const container = document.getElementById("historyBloomEntries");
+            if(!container) return;
+            const reversedLogs = [...bloomData.dailyLogs].reverse();
+            container.innerHTML = reversedLogs.map(log => `
+                <div class="bg-white/80 rounded-2xl p-4 shadow-sm border-l-8 border-amber-400">
+                    <p class="font-bold text-purple-800">📅 ${log.date}</p>
+                    <div class="flex flex-wrap gap-1 mt-1">${log.wins.map(w => `<span class="bg-amber-100 text-xs px-2 py-0.5 rounded-full">✨ ${w}</span>`).join('') || '<span class="text-xs text-gray-400">no wins yet</span>'}</div>
+                    <p class="text-xs text-gray-500 mt-1">wake: ${log.wakeTime || '—'} | ${log.photos.length} memories</p>
+                </div>
+            `).join('');
+        }
+
+        // WEEKLY GRADE & MOTIVATION
+        function renderWeeklyBloomReport() {
+            const last7 = bloomData.dailyLogs.filter(log => {
+                const daysDiff = (new Date() - new Date(log.date)) / (1000*3600*24);
+                return daysDiff <= 7 && daysDiff >= 0;
+            });
+            let totalHabitsCompleted = 0;
+            last7.forEach(log => { totalHabitsCompleted += log.habitCompletions.filter(c => c.completed === true).length; });
+            const possible = bloomData.habits.length * last7.length;
+            const score = possible === 0 ? 0 : (totalHabitsCompleted / possible) * 100;
+            let grade = "🌱 seedling", message = "every tiny step waters the garden.";
+            if(score >= 80) { grade = "🌸 radiant bloom"; message = "you're in full flower! keep dancing with the sun."; }
+            else if(score >= 60) { grade = "🌿 thriving"; message = "roots are deepening — consistency is magic."; }
+            else if(score >= 40) { grade = "🍃 growing"; message = "gentle rain will bring new leaves. reset with love."; }
+            else { grade = "🌾 resting soil"; message = "stillness is also growth. begin again tomorrow."; }
+            const container = document.getElementById("weeklyBloomContent");
+            container.innerHTML = `
+                <div class="glass-card rounded-3xl p-7 text-center shadow-xl">
+                    <div class="text-6xl mb-2">${score>=80?'🏆✨':score>=60?'🌻🌟':'🌱💫'}</div>
+                    <h3 class="font-serif text-4xl text-purple-800">${grade}</h3>
+                    <p class="mt-3 text-gray-700">${message}</p>
+                    <div class="mt-5 bg-white/60 rounded-2xl p-4"><span class="font-bold">${totalHabitsCompleted}</span> rituals bloomed this week out of ${possible} possible</div>
+                    <div class="flex justify-center gap-4 mt-5 text-2xl"><span>🐞</span><span>🍄</span><span>🌸</span><span>🌿</span></div>
+                    <button id="weeklyResetBloomBtn" class="mt-5 text-amber-600 underline text-sm">🌙 set intention for new week</button>
+                </div>
+            `;
+            document.getElementById("weeklyResetBloomBtn")?.addEventListener("click", () => showBloomToast("new week — fresh petals 🌼"));
+        }
+
+        // onboarding + install + navigation
+        function setupOnboardingAndInstallBloom() {
+            const enterBtn = document.getElementById("enterGardenBtn");
+            const nameField = document.getElementById("gardenerName");
+            const avatarUpload = document.getElementById("uploadAvatarBloomBtn");
+            const avatarFile = document.getElementById("avatarFileBloom");
+            const avatarDiv = document.getElementById("avatarBloom");
+            enterBtn?.addEventListener("click", () => {
+                const name = nameField.value.trim();
+                if(!name) { alert("please enter your name, beautiful soul"); return; }
+                bloomData.profile.name = name;
+                saveBloom();
+                document.getElementById("onboardingGate").style.display = "none";
+                document.getElementById("mainGarden").classList.remove("hidden");
+                document.getElementById("mainGarden").classList.add("opacity-100");
+                document.getElementById("userDisplayName").innerText = name;
+                renderAllBloom();
+            });
+            avatarUpload?.addEventListener("click", () => avatarFile.click());
+            avatarFile?.addEventListener("change", (e) => {
+                const file = e.target.files[0];
+                if(file) {
+                    const reader = new FileReader();
+                    reader.onload = (ev) => {
+                        bloomData.profile.avatar = ev.target.result;
+                        avatarDiv.innerHTML = `<img src="${ev.target.result}" class="w-full h-full object-cover">`;
+                        document.getElementById("profileMiniAvatar").innerHTML = `<img src="${ev.target.result}" class="w-full h-full object-cover">`;
+                        saveBloom();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+            if(window.matchMedia('(display-mode: standalone)').matches) document.getElementById("installBloomBtn")?.classList.add("hidden");
+            else {
+                document.getElementById("installBloomBtn")?.addEventListener("click", () => showBloomToast("📲 tap share → 'Add to Home Screen' to install Bloomscape"));
+            }
+        }
+
+        function bindNavAndPanelsBloom() {
+            document.querySelectorAll("[data-nav]").forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    const nav = btn.dataset.nav;
+                    document.getElementById("historyBloomPanel").classList.add("hidden");
+                    document.getElementById("weeklyBloomPanel").classList.add("hidden");
+                    if(nav === "history") { renderHistoryBloomPanel(); document.getElementById("historyBloomPanel").classList.remove("hidden"); }
+                    if(nav === "weekly") { renderWeeklyBloomReport(); document.getElementById("weeklyBloomPanel").classList.remove("hidden"); }
+                });
+            });
+            document.getElementById("closeHistoryBloomBtn")?.addEventListener("click", () => document.getElementById("historyBloomPanel").classList.add("hidden"));
+            document.getElementById("closeWeeklyBloomBtn")?.addEventListener("click", () => document.getElementById("weeklyBloomPanel").classList.add("hidden"));
+            document.getElementById("weeklyBloomBtn")?.addEventListener("click", () => { renderWeeklyBloomReport(); document.getElementById("weeklyBloomPanel").classList.remove("hidden"); });
+        }
+
+        function renderAllBloom() {
+            syncHabitCompletionsBloom();
+            renderHabitsBloom();
+            renderSkillsBloom();
+            renderWinsAndPhotosBloom();
+            updateStreakBloomDisplay();
+            const today = new Date();
+            document.getElementById("currentDateBloom").innerHTML = today.toLocaleDateString('en-US', { weekday:'long', month:'short', day:'numeric' });
+            const hour = today.getHours();
+            let greet = hour<12 ? "morning sunrise" : hour<18 ? "afternoon glow" : "evening calm";
+            document.getElementById("greetingDynamic").innerHTML = `🌼 ${greet} garden`;
+        }
+
+        loadBloom();
+        setupOnboardingAndInstallBloom();
+        setupAddFeaturesBloom();
+        bindNavAndPanelsBloom();
+        if(bloomData.profile.name) {
+            document.getElementById("onboardingGate").style.display = "none";
+            document.getElementById("mainGarden").classList.remove("hidden");
+            document.getElementById("mainGarden").classList.add("opacity-100");
+            document.getElementById("userDisplayName").innerText = bloomData.profile.name;
+            if(bloomData.profile.avatar) document.getElementById("profileMiniAvatar").innerHTML = `<img src="${bloomData.profile.avatar}" class="w-full h-full object-cover">`;
+            renderAllBloom();
+        }
+    </script>
+</body>
+</html>
